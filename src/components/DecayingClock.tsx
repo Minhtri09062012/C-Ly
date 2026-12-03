@@ -1,5 +1,5 @@
 import { motion } from 'motion/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ORIGINAL_CARD_IMAGE } from '../types/card';
 
 interface DecayingClockProps {
@@ -21,15 +21,18 @@ const ASH_MOTES = [
 
 export function DecayingClock({ onComplete }: DecayingClockProps) {
   const [phase, setPhase] = useState<'spinning' | 'restoring'>('spinning');
+  const [imgError, setImgError] = useState(false);
+  const onCompleteRef = useRef(onComplete);
+  onCompleteRef.current = onComplete;
 
   useEffect(() => {
     const t1 = window.setTimeout(() => setPhase('restoring'), 2350);
-    const t2 = window.setTimeout(() => onComplete(), 3150);
+    const t2 = window.setTimeout(() => onCompleteRef.current(), 3150);
     return () => {
       window.clearTimeout(t1);
       window.clearTimeout(t2);
     };
-  }, [onComplete]);
+  }, []);
 
   return (
     <div
@@ -37,28 +40,30 @@ export function DecayingClock({ onComplete }: DecayingClockProps) {
       aria-label="Đồng hồ mặt kính xanh trong suốt đang quay nhanh"
     >
       {/* Card Underneath: Smoothly weathers into aged sepia/patina while clock spins, then restores */}
-      <motion.img
-        src={ORIGINAL_CARD_IMAGE}
-        alt="Tấm thiệp tri ân cô Trần Khánh Ly"
-        referrerPolicy="no-referrer"
-        initial={{ filter: 'sepia(0) contrast(1) brightness(1) saturate(1)' }}
-        animate={
-          phase === 'spinning'
-            ? {
-                filter: [
-                  'sepia(0.1) contrast(1.02) brightness(0.96) saturate(0.92)',
-                  'sepia(0.72) contrast(1.16) brightness(0.76) saturate(0.55)',
-                  'sepia(0.82) contrast(1.2) brightness(0.68) saturate(0.42)',
-                ],
-              }
-            : { filter: 'sepia(0) contrast(1) brightness(1) saturate(1)' }
-        }
-        transition={{
-          duration: phase === 'spinning' ? 2.15 : 0.75,
-          ease: 'easeInOut',
-        }}
-        className="h-full w-full object-cover"
-      />
+      {!imgError ? (
+        <motion.img
+          src={ORIGINAL_CARD_IMAGE}
+          alt="Tấm thiệp tri ân cô Trần Khánh Ly"
+          referrerPolicy="no-referrer"
+          onError={() => setImgError(true)}
+          initial={{ filter: 'sepia(0) contrast(1) brightness(1) saturate(1)' }}
+          animate={{
+            filter:
+              phase === 'spinning'
+                ? 'sepia(0.82) contrast(1.18) brightness(0.7) saturate(0.45)'
+                : 'sepia(0) contrast(1) brightness(1) saturate(1)',
+          }}
+          transition={{
+            duration: phase === 'spinning' ? 2.0 : 0.75,
+            ease: 'easeInOut',
+          }}
+          className="h-full w-full object-cover"
+        />
+      ) : (
+        <div className="flex h-full w-full items-center justify-center bg-[#4E7D8E] text-[#FAF6EE]">
+          <span className="font-display text-2xl">Thiệp Tri Ân · Lớp 9A2</span>
+        </div>
+      )}
 
       {/* Organic Procedural Parchment Rot & Edge Erosion Overlay */}
       <motion.div
@@ -69,7 +74,14 @@ export function DecayingClock({ onComplete }: DecayingClockProps) {
       >
         <svg className="absolute inset-0 h-full w-full" aria-hidden="true">
           <defs>
-            <filter id="organicRotNoise" x="0%" y="0%" width="100%" height="100%">
+            <filter
+              id="organicRotNoise"
+              x="0%"
+              y="0%"
+              width="100%"
+              height="100%"
+              colorInterpolationFilters="sRGB"
+            >
               <feTurbulence
                 type="fractalNoise"
                 baseFrequency="0.018"
@@ -85,11 +97,17 @@ export function DecayingClock({ onComplete }: DecayingClockProps) {
                   0.12 0 0 0 0.02
                   0    0 0 1.4 -0.35"
                 in="noise"
-                result="coloredNoise"
               />
             </filter>
 
-            <filter id="fineFiberDecay" x="0%" y="0%" width="100%" height="100%">
+            <filter
+              id="fineFiberDecay"
+              x="0%"
+              y="0%"
+              width="100%"
+              height="100%"
+              colorInterpolationFilters="sRGB"
+            >
               <feTurbulence
                 type="fractalNoise"
                 baseFrequency="0.08"
@@ -166,10 +184,11 @@ export function DecayingClock({ onComplete }: DecayingClockProps) {
         }}
         className="pointer-events-none absolute inset-0 flex items-center justify-center"
       >
-        <div className="relative h-56 w-56 sm:h-76 sm:w-76 rounded-full">
+        <div className="relative h-56 w-56 sm:h-72 sm:w-72 rounded-full">
+          {/* Base Dial Layer */}
           <svg
             viewBox="0 0 280 280"
-            className="h-full w-full drop-shadow-[0_12px_32px_rgba(14,58,76,0.34)]"
+            className="absolute inset-0 h-full w-full drop-shadow-[0_12px_32px_rgba(14,58,76,0.34)]"
           >
             <defs>
               <radialGradient id="glassBlueDial" cx="38%" cy="32%" r="68%">
@@ -182,12 +201,8 @@ export function DecayingClock({ onComplete }: DecayingClockProps) {
                 <stop offset="50%" stopColor="rgba(103, 198, 227, 0.48)" />
                 <stop offset="100%" stopColor="rgba(186, 230, 253, 0.8)" />
               </linearGradient>
-              <filter id="handShadow" x="-30%" y="-30%" width="160%" height="160%">
-                <feDropShadow dx="0" dy="2" stdDeviation="2.2" floodColor="#082430" floodOpacity="0.48" />
-              </filter>
             </defs>
 
-            {/* Translucent Blue Glass Disc */}
             <circle
               cx="140"
               cy="140"
@@ -196,8 +211,6 @@ export function DecayingClock({ onComplete }: DecayingClockProps) {
               stroke="url(#glassRim)"
               strokeWidth="2"
             />
-
-            {/* Fine Inner Hairline Ring */}
             <circle
               cx="140"
               cy="140"
@@ -207,7 +220,6 @@ export function DecayingClock({ onComplete }: DecayingClockProps) {
               strokeWidth="0.8"
             />
 
-            {/* 60 Crisp Minimalist Dial Ticks */}
             {Array.from({ length: 60 }).map((_, idx) => {
               const isHour = idx % 5 === 0;
               return (
@@ -228,16 +240,16 @@ export function DecayingClock({ onComplete }: DecayingClockProps) {
                 />
               );
             })}
+          </svg>
 
-            {/* Hour Hand: Sculpted Spade / Breguet-Style Hand pivoted strictly at (140, 140) */}
-            <motion.g
-              initial={{ rotate: 300 }}
-              animate={{ rotate: 1740 }}
-              transition={{ duration: 2.35, ease: [0.35, 0.05, 0.85, 0.95] }}
-              style={{ transformOrigin: '140px 140px', transformBox: 'view-box' }}
-              filter="url(#handShadow)"
-            >
-              {/* Counterweight tail + stem + spade tip */}
+          {/* Hour Hand Layer (HTML div centered strictly at 50% 50%) */}
+          <motion.div
+            initial={{ rotate: 300 }}
+            animate={{ rotate: 1740 }}
+            transition={{ duration: 2.35, ease: [0.35, 0.05, 0.85, 0.95] }}
+            className="absolute inset-0"
+          >
+            <svg viewBox="0 0 280 280" className="h-full w-full drop-shadow-[0_2px_4px_rgba(8,36,48,0.45)]">
               <path
                 d="M140,164 C143,164 145,160 143,155 L142.4,140 L142.8,103 C147.5,100 148.5,93 144.2,88 L140,68 L135.8,88 C131.5,93 132.5,100 137.2,103 L137.6,140 L137,155 C135,160 137,164 140,164 Z"
                 fill="rgba(240, 249, 255, 0.94)"
@@ -245,29 +257,26 @@ export function DecayingClock({ onComplete }: DecayingClockProps) {
                 strokeWidth="1.2"
                 strokeLinejoin="round"
               />
-              {/* Pierced spade cutout */}
               <circle cx="140" cy="94" r="3.2" fill="rgba(43, 128, 156, 0.55)" />
-            </motion.g>
+            </svg>
+          </motion.div>
 
-            {/* Minute Hand: Faceted Lance / Sword Hand pivoted strictly at (140, 140) */}
-            <motion.g
-              initial={{ rotate: 45 }}
-              animate={{ rotate: 5445 }}
-              transition={{ duration: 2.35, ease: [0.3, 0.04, 0.85, 0.95] }}
-              style={{ transformOrigin: '140px 140px', transformBox: 'view-box' }}
-              filter="url(#handShadow)"
-            >
-              {/* Left brighter facet */}
+          {/* Minute Hand Layer */}
+          <motion.div
+            initial={{ rotate: 45 }}
+            animate={{ rotate: 5445 }}
+            transition={{ duration: 2.35, ease: [0.3, 0.04, 0.85, 0.95] }}
+            className="absolute inset-0"
+          >
+            <svg viewBox="0 0 280 280" className="h-full w-full drop-shadow-[0_2px_4px_rgba(8,36,48,0.45)]">
               <polygon
                 points="140,168 136.2,140 137.6,72 140,32"
                 fill="rgba(240, 249, 255, 0.96)"
               />
-              {/* Right cooler blue facet */}
               <polygon
                 points="140,168 143.8,140 142.4,72 140,32"
                 fill="rgba(147, 217, 245, 0.92)"
               />
-              {/* Crisp hand outline */}
               <polygon
                 points="140,168 136.2,140 137.6,72 140,32 142.4,72 143.8,140"
                 fill="none"
@@ -275,15 +284,17 @@ export function DecayingClock({ onComplete }: DecayingClockProps) {
                 strokeWidth="1"
                 strokeLinejoin="round"
               />
-            </motion.g>
+            </svg>
+          </motion.div>
 
-            {/* Second Hand: Slender Needle with Ring Counterweight pivoted strictly at (140, 140) */}
-            <motion.g
-              initial={{ rotate: 0 }}
-              animate={{ rotate: 8640 }}
-              transition={{ duration: 2.35, ease: 'linear' }}
-              style={{ transformOrigin: '140px 140px', transformBox: 'view-box' }}
-            >
+          {/* Second Hand Layer */}
+          <motion.div
+            initial={{ rotate: 0 }}
+            animate={{ rotate: 8640 }}
+            transition={{ duration: 2.35, ease: 'linear' }}
+            className="absolute inset-0"
+          >
+            <svg viewBox="0 0 280 280" className="h-full w-full">
               <line
                 x1="140"
                 y1="170"
@@ -301,9 +312,11 @@ export function DecayingClock({ onComplete }: DecayingClockProps) {
                 stroke="rgba(224, 242, 254, 0.92)"
                 strokeWidth="1.3"
               />
-            </motion.g>
+            </svg>
+          </motion.div>
 
-            {/* Precision Center Hub */}
+          {/* Static Center Hub Pin */}
+          <svg viewBox="0 0 280 280" className="absolute inset-0 h-full w-full">
             <circle
               cx="140"
               cy="140"

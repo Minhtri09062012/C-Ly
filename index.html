@@ -6,20 +6,27 @@
     <script>
       (function () {
         try {
-          var desc = Object.getOwnPropertyDescriptor(window, 'fetch');
-          if (desc && desc.configurable && desc.get && !desc.set) {
-            var originalGet = desc.get;
+          var ownDesc = Object.getOwnPropertyDescriptor(window, 'fetch');
+          var protoDesc =
+            !ownDesc && typeof Window !== 'undefined' && Window.prototype
+              ? Object.getOwnPropertyDescriptor(Window.prototype, 'fetch')
+              : null;
+          var targetDesc = ownDesc || protoDesc;
+          if (targetDesc && targetDesc.get && !targetDesc.set) {
+            var originalGet = targetDesc.get;
             var patchedFetch = null;
-            Object.defineProperty(window, 'fetch', {
-              configurable: true,
-              enumerable: desc.enumerable,
-              get: function () {
-                return patchedFetch || originalGet.call(window);
-              },
-              set: function (fn) {
-                patchedFetch = fn;
-              },
-            });
+            if (!ownDesc || ownDesc.configurable) {
+              Object.defineProperty(window, 'fetch', {
+                configurable: true,
+                enumerable: !!targetDesc.enumerable,
+                get: function () {
+                  return patchedFetch || originalGet.call(window);
+                },
+                set: function (fn) {
+                  patchedFetch = fn;
+                },
+              });
+            }
           }
         } catch (e) {}
         window.addEventListener(

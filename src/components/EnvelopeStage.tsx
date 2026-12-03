@@ -10,6 +10,7 @@ type StageState = 'sealed' | 'clock' | 'revealed';
 export function EnvelopeStage() {
   const [stage, setStage] = useState<StageState>('sealed');
   const [isFlipped, setIsFlipped] = useState(false);
+  const [imgError, setImgError] = useState(false);
 
   const handleOpenEnvelope = () => {
     const prefersReducedMotion =
@@ -193,12 +194,24 @@ export function EnvelopeStage() {
               }`}
             >
               <div className="backface-hidden absolute inset-0 overflow-hidden rounded-xl border border-[#D8D0C0] bg-[#4E7D8E] shadow-[0_28px_70px_-20px_rgba(28,25,23,0.3)]">
-                <img
-                  src={ORIGINAL_CARD_IMAGE}
-                  alt="Tấm thiệp tri ân cô Trần Khánh Ly"
-                  referrerPolicy="no-referrer"
-                  className="h-full w-full object-cover"
-                />
+                {!imgError ? (
+                  <img
+                    src={ORIGINAL_CARD_IMAGE}
+                    alt="Tấm thiệp tri ân cô Trần Khánh Ly"
+                    referrerPolicy="no-referrer"
+                    onError={() => setImgError(true)}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <div className="flex h-full w-full flex-col items-center justify-center bg-[#4E7D8E] p-8 text-center text-[#FAF6EE]">
+                    <p className="font-display text-2xl font-semibold">
+                      {DEFAULT_CARD_DATA.polaroidCaption}
+                    </p>
+                    <p className="mt-3 max-w-xl text-sm opacity-90">
+                      {DEFAULT_CARD_DATA.letterBody}
+                    </p>
+                  </div>
+                )}
               </div>
 
               <div className="backface-hidden rotate-y-180 absolute inset-0 shadow-[0_28px_70px_-20px_rgba(28,25,23,0.3)]">
