@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      (function () {
+        try {
+          var desc = Object.getOwnPropertyDescriptor(window, 'fetch');
+          if (desc && desc.configurable && desc.get && !desc.set) {
+            var originalGet = desc.get;
+            var patchedFetch = null;
+            Object.defineProperty(window, 'fetch', {
+              configurable: true,
+              enumerable: desc.enumerable,
+              get: function () {
+                return patchedFetch || originalGet.call(window);
+              },
+              set: function (fn) {
+                patchedFetch = fn;
+              },
+            });
+          }
+        } catch (e) {}
+        window.addEventListener(
+          'error',
+          function (event) {
+            if (
+              event &&
+              event.filename &&
+              event.filename.indexOf('chrome-extension://') === 0
+            ) {
+              event.preventDefault();
+              event.stopImmediatePropagation();
+            }
+          },
+          true
+        );
+      })();
+    </script>
+    <title>Thiệp Tri Ân — Kỷ Niệm 4 Năm Môn Sử</title>
+    <meta
+      name="description"
+      content="Tấm thiệp scrapbook tương tác và lưu bút tri ân gửi cô giáo Trần Khánh Ly sau 4 năm gắn bó cùng môn Lịch Sử."
+    />
+    <meta property="og:title" content="Thiệp Tri Ân — Kỷ Niệm 4 Năm Môn Sử" />
+    <meta
+      property="og:description"
+      content="Tấm thiệp scrapbook tương tác và lưu bút tri ân gửi cô giáo Trần Khánh Ly sau 4 năm gắn bó cùng môn Lịch Sử."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-[#F7F4EE] text-[#1C1917] antialiased selection:bg-[#2B5B6C]/15 selection:text-[#1C1917]">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

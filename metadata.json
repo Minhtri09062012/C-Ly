@@ -1,0 +1,8 @@
+{
+  "name": "Thiệp Tri Ân — Kỷ Niệm 4 Năm Môn Sử",
+  "description": "Tấm thiệp scrapbook tương tác và lưu bút tri ân gửi cô giáo Trần Khánh Ly sau 4 năm gắn bó cùng môn Lịch Sử.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
